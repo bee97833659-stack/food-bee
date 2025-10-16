@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ເມນູສັ່ງອາຫານ QR Code</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { 
+            font-family: Phetsarath, sans-serif; 
+            padding: 20px; 
+            max-width: 600px;
+            margin: auto;
+            background-color: #f8f8f8;
+        }
+        h1, h2 {
+            color: #333;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 5px;
+        }
+        .menu-item { 
+            background-color: #fff;
+            border: 1px solid #ddd; 
+            border-radius: 8px;
+            padding: 15px; 
+            margin-bottom: 15px; 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .item-info {
+            flex-grow: 1;
+        }
+        .menu-item h3 { 
+            margin-top: 0; 
+            margin-bottom: 5px;
+            font-size: 1.2em;
+        }
+        .menu-item p {
+            margin: 0;
+            color: #555;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #order-list {
+            list-style: none;
+            padding: 0;
+        }
+        #order-list li {
+            background-color: #eee;
+            margin-bottom: 5px;
+            padding: 8px;
+            border-radius: 4px;
+        }
+        .order-total { 
+            font-weight: bold; 
+            margin-top: 20px; 
+            font-size: 1.3em;
+            color: #d9534f;
+            padding: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>ເມນູອາຫານ</h1>
+    
+    <div id="menu-list">
+        </div>
+    
+    <h2>ລາຍການສັ່ງຊື້ (Order)</h2>
+    <ul id="order-list">
+        </ul>
+    
+    <div class="order-total" id="total-price">ລວມ: 0 ກີບ</div>
+    
+    <button onclick="sendOrder()">ສົ່ງອໍເດີ້ຜ່ານ WhatsApp</button>
+
+    <script>
+        // ຂໍ້ມູນເມນູ: ນ້ຳ, ເຂົ້າຜັດ, ໝູປິ້ງ
+        const menu = [
+            { id: 101, name: "ນ້ຳດື່ມ", price: 5000 },
+            { id: 102, name: "ເຂົ້າຜັດ (ຈານດຽວ)", price: 20000 },
+            { id: 103, name: "ໝູປິ້ງ (ຊຸດ)", price: 25000 },
+            { id: 104, name: "ຕຳໝາກຫຸ່ງ", price: 18000 }
+        ];
+
+        let order = []; // ບັນທຶກອໍເດີ້ຂອງລູກຄ້າ
+
+        function displayMenu() {
+            const menuDiv = document.getElementById('menu-list');
+            menu.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'menu-item';
+                itemDiv.innerHTML = `
+                    <div class="item-info">
+                        <h3>${item.name}</h3>
+                        <p>ລາຄາ: ${item.price.toLocaleString()} ກີບ</p>
+                    </div>
+                    <button onclick="addToOrder(${item.id})">ເພີ່ມ</button>
+                `;
+                menuDiv.appendChild(itemDiv);
+            });
+        }
+
+        function addToOrder(itemId) {
+            const item = menu.find(i => i.id === itemId);
+            if (item) {
+                order.push(item);
+                updateOrderList();
+            }
+        }
+
+        function updateOrderList() {
+            const ul = document.getElementById('order-list');
+            ul.innerHTML = '';
+            let totalPrice = 0;
+            
+            // ກຸ່ມລາຍການສັ່ງຊື້ທີ່ມີຊໍ້າກັນ
+            const groupedOrder = order.reduce((acc, item) => {
+                const existing = acc.find(i => i.id === item.id);
+                if (existing) {
+                    existing.quantity += 1;
+                } else {
+                    acc.push({ ...item, quantity: 1 });
+                }
+                return acc;
+            }, []);
+            
+            groupedOrder.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                const li = document.createElement('li');
+                li.textContent = `${item.name} x ${item.quantity} = ${itemTotal.toLocaleString()} ກີບ`;
+                ul.appendChild(li);
+                totalPrice += itemTotal;
+            });
+            
+            // ອັບເດດລາຄາລວມ
+            document.getElementById('total-price').textContent = `ລວມ: ${totalPrice.toLocaleString()} ກີບ`;
+        }
+
+        function sendOrder() {
+            if (order.length === 0) {
+                alert("ກະລຸນາເລືອກອາຫານກ່ອນ!");
+                return;
+            }
+            
+            // 1. ສ້າງຂໍ້ຄວາມອໍເດີ້
+            const totalPrice = order.reduce((sum, item) => sum + item.price, 0);
+            
+            // ກຸ່ມລາຍການສັ່ງຊື້ສຳລັບຂໍ້ຄວາມ
+            const groupedOrder = order.reduce((acc, item) => {
+                const existing = acc.find(i => i.id === item.id);
+                if (existing) {
+                    existing.quantity += 1;
+                } else {
+                    acc.push({ ...item, quantity: 1 });
+                }
+                return acc;
+            }, []);
+            
+            let orderDetails = "📢 *ອໍເດີ້ໃໝ່ (ຈາກ QR Menu)* 📢\n\n";
+            groupedOrder.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                orderDetails += `${index + 1}. ${item.name} (x${item.quantity}) = ${itemTotal.toLocaleString()} ກີບ\n`;
+            });
+            
+            orderDetails += `\n*ລວມທັງໝົດ: ${totalPrice.toLocaleString()} ກີບ*\n\n`;
+            orderDetails += `(ກະລຸນາຢືນຢັນລາຍການນີ້ກັບລູກຄ້າ)`;
+            
+            // ******************************************************
+            // !!! ໄດ້ແກ້ໄຂເບີໂທເປັນ 8562097833659 ແລ້ວ !!!
+            const phoneNumber = "8562055959173"; 
+            // ******************************************************
+            
+            // 2. ສ້າງລິ້ງ WhatsApp
+            const encodedMessage = encodeURIComponent(orderDetails);
+            const whatsappLink = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+            
+            // 3. ເປີດໜ້າ WhatsApp
+            if (confirm(`ລວມທັງໝົດ: ${totalPrice.toLocaleString()} ກີບ. ຢືນຢັນສົ່ງອໍເດີ້?`)) {
+                window.open(whatsappLink, '_blank');
+                
+                // ປັບ order ເປັນວ່າງຫຼັງຈາກສົ່ງ
+                order = [];
+                updateOrderList();
+            }
+        }
+
+        displayMenu(); // ເລີ່ມຕົ້ນສະແດງເມນູ
+    </script>
+</body>
+</html>
